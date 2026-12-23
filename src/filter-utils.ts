@@ -2288,8 +2288,16 @@ export function getDisplayItemsForGroups(
         displayValueStr = baseField.itemPrefix + displayValueStr;
       }
 
-      // Appliquer l'unité avec espace insécable (sauf pour le second fallback)
-      if (baseField.unit && displayValueStr !== '-' && !isSecondFallbackWithoutParentheses) {
+      // Appliquer l'unité avec espace insécable (sauf pour le second fallback).
+      // Une durée est déjà écrite avec la sienne (« 15 min », « 2 h », « 1 h 30 ») :
+      // la lui ajouter donnait « 15 min min » et « 2 h min ».
+      const writesItsUnit = baseField.valueFormatter === formatDurationMinutesToHours;
+      if (
+        baseField.unit &&
+        !writesItsUnit &&
+        displayValueStr !== '-' &&
+        !isSecondFallbackWithoutParentheses
+      ) {
         displayValueStr = `${displayValueStr}\u00A0${baseField.unit}`;
       }
 
